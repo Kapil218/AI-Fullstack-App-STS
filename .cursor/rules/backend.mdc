@@ -1,0 +1,72 @@
+---
+description: Backend patterns for modular Express architecture
+globs: backend/**/*
+alwaysApply: false
+---
+
+# Backend Standards (Express + Prisma)
+
+## Module Structure
+
+Each feature lives under `backend/src/modules/<feature>/`:
+
+```
+controllers/   # HTTP handlers only — no business logic
+services/      # Business rules, state machine, orchestration
+repositories/  # Prisma data access only
+routes/        # Express router + validate() middleware
+validators/    # Zod schemas
+types/         # Request/response TypeScript types
+constants/     # Searchable fields, enums, messages
+index.ts       # Re-exports routes
+```
+
+Scaffold new modules: `npm run create:feature -- <name>`.
+
+## Controller Pattern
+
+```typescript
+export const createTicket = asyncHandler(async (req: Request, res: Response) => {
+  const payload = req.body as CreateTicketBody;
+  const ticket = await ticketService.createTicket(payload, req.user!);
+  return res
+    .status(StatusCodes.CREATED)
+    .json(new ApiResponse(StatusCodes.CREATED, ticket, "Ticket created"));
+});
+```
+
+- Use `asyncHandler` for all route handlers.
+- Use `ApiResponse` for success; throw `ApiError` for failures.
+- Read validated query from `res.locals.validatedQuery`.
+
+## Service Layer
+
+- Business logic and state transitions live in services, not controllers.
+- Ticket status changes MUST go through `ticketStateMachine` (see `.cursor/context/ticket-state-machine.md`).
+- Throw `ApiError` with appropriate `StatusCodes` — never return error objects.
+
+## Repository Layer
+
+- Prisma calls only; no HTTP or validation logic.
+- Export typed inputs; use `Prisma.<Model>WhereInput` for search builders.
+- Paginate all list queries with `skip`/`take` + `count`.
+
+## Imports
+
+- ESM: use `.js` extension in TypeScript imports (`import { x } from "./foo.js"`).
+- `type` imports for types only.
+
+## Middleware Order (app.ts)
+
+1. `express.json()`, `express.urlencoded()`
+2. Security (helmet, cors, compression) via `applyAppConfig`
+3. Cookie parser (auth)
+4. `/api` routes + rate limit
+5. Swagger at `/api-docs`
+6. `notFoundMiddleware`
+7. `errorMiddleware` (last)
+
+## Logging
+
+- Use Pino via `backend/src/config/logger.ts`.
+- No `console.log` in production paths.

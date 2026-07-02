@@ -1,0 +1,53 @@
+---
+description: Core engineering standards for STS monorepo
+alwaysApply: true
+---
+
+# Global Engineering Standards
+
+## Purpose
+
+Non-negotiable standards for every contributor and AI session on **STS (Support Ticket System)**.
+
+## Scope
+
+All files: `backend/`, `frontend/`, `tool-specific/`, `.cursor/`, infrastructure.
+
+## Required Practices
+
+### Security
+
+- Never commit secrets (`.env`, API keys, tokens, private keys).
+- Validate all external input (Zod on FE and BE).
+- Use parameterized queries via Prisma; never concatenate SQL.
+- Enable Helmet, CORS allowlists, and rate limiting on the API.
+- Hash passwords with bcrypt; never store plaintext credentials.
+
+### Git and Branching
+
+- Branch naming: `cursor/<ticket>-<kebab-summary>` or `feature/<ticket>-<summary>`.
+- Never force-push to `main` or `release/*`.
+- Conventional commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`.
+- One logical change per commit when possible.
+
+### Change Discipline
+
+- Smallest diff that solves the problem.
+- No drive-by refactors in feature PRs.
+- Update tests when behavior changes.
+- Update OpenAPI/Swagger when API contracts change.
+
+## Forbidden Practices
+
+- `eval`, dynamic `Function`, or unsafe deserialization of untrusted data.
+- Disabling TLS, permissive `CORS_ORIGIN=*` in production, or auth bypass flags.
+- `console.log` for production diagnostics (use structured logging: Pino).
+- Hardcoded environment-specific URLs in source (use env config).
+- Placeholder strings: `TODO`, `FIXME`, `Lorem ipsum`, `coming soon` in production paths.
+
+## Best Practices
+
+- Read surrounding code before editing; match naming, imports, and error handling.
+- Fail fast with typed errors (`ApiError` on backend).
+- Cross-reference `.cursor/context/api-design.md` for response shapes.
+- Cross-reference `.cursor/context/ticket-state-machine.md` for status transitions.

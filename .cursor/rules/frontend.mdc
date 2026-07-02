@@ -1,0 +1,71 @@
+---
+description: Next.js 15 App Router and CSS Modules conventions
+globs: frontend/**/*
+alwaysApply: false
+---
+
+# Frontend Standards (Next.js 15+ App Router)
+
+## Stack
+
+- Next.js 15+ with **App Router** (`frontend/src/app/`)
+- TypeScript strict mode
+- **CSS Modules** only — no Tailwind unless explicitly added later
+- Server Components by default; Client Components only when needed
+
+## Directory Layout
+
+```
+frontend/src/
+  app/                    # Routes, layouts, loading, error boundaries
+    (auth)/               # Login route group
+    (dashboard)/          # Protected routes
+  components/             # Reusable UI (co-located *.module.css)
+  lib/                    # API client, auth helpers, utils
+  hooks/                  # Client-side hooks
+  types/                  # Shared FE types mirroring API
+  styles/                 # Global CSS variables only
+```
+
+## Component Rules
+
+- One component per file; PascalCase filename matching export.
+- Colocate styles: `TicketCard.tsx` + `TicketCard.module.css`.
+- Mark interactive components with `"use client"` at top.
+- Prefer Server Components for data fetching where cookies allow.
+
+## Data Fetching
+
+- Protected pages: verify session in layout or middleware.
+- API calls through `lib/api-client.ts` — single base URL from env.
+- Handle API errors consistently; show user-friendly messages from `ApiError` payloads.
+- Use `loading.tsx` and `error.tsx` per route segment.
+
+## Forms and Validation
+
+- Zod schemas shared or mirrored from backend validators.
+- Validate on client for UX; backend is source of truth.
+- Display field-level errors from 400 responses.
+
+## Auth (Client)
+
+- JWT stored in **httpOnly cookies** — never `localStorage` for tokens.
+- Use Next.js `middleware.ts` for route protection.
+- Role checks: `admin`, `agent`, `user` — hide UI actions user cannot perform.
+
+## CSS Modules
+
+```css
+/* TicketList.module.css */
+.list { display: flex; flex-direction: column; gap: 0.75rem; }
+```
+
+- Use CSS variables from `styles/globals.css` for colors/spacing.
+- No inline styles for layout; use module classes.
+- For new or updated UI, follow `@.cursor/skills/ui-modernization/SKILL.md` (design system, 8px spacing, accessibility).
+
+## Forbidden
+
+- Pages Router (`pages/` directory)
+- Fetching without error/loading states on critical paths
+- Hardcoded `http://localhost:5000` — use `NEXT_PUBLIC_API_URL`

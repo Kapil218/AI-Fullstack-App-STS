@@ -1,0 +1,43 @@
+---
+description: AI-assisted engineering workflow for STS exercise
+alwaysApply: true
+---
+
+# AI Workflow Standards
+
+## Purpose
+
+Emulate a senior engineering team: structured phases, explicit inputs/outputs, quality gates.
+
+## Engineering Pipeline
+
+Requirements → Analysis → Architecture → Database → API → UI → BE/FE Implementation → Testing → Debugging → Review → Documentation → Reflection
+
+## Phase Quality Gates
+
+Before marking implementation complete:
+
+1. Code follows applicable `.cursor/rules/*.mdc`
+2. `.cursor/checklists/implementation.md` completed
+3. Unit tests added or waiver documented
+4. No secrets in diff
+5. Swagger/context updated if API changed
+
+## Escalation — Stop and Ask Human
+
+- Security model change (auth, RBAC)
+- Breaking API or schema change without migration plan
+- Ambiguous requirements affecting ticket state machine rules
+
+## Required Artifacts (Exercise)
+
+- `tool-specific/cursor-workflow/` — spec, tasks, acceptance criteria
+- `templates/prompt-history.md` or committed prompt log
+- Requirement analysis, design notes, reflection in repo
+
+## Best Practices
+
+- Small iterative prompts over monolithic "build everything"
+- Reference exact file paths with `@` mentions
+- Parallelize FE/BE only after API contract frozen
+- End sessions with `.cursor/prompts/reflection.md`

@@ -1,0 +1,53 @@
+---
+description: Jest unit testing standards
+globs: "{backend/**/*.test.ts,backend/**/*.spec.ts,frontend/**/*.test.ts,frontend/**/*.spec.ts}"
+alwaysApply: false
+---
+
+# Testing Standards (Jest Unit Tests)
+
+## Scope
+
+**Unit tests only** with Jest. No E2E/Playwright unless Stretch explicitly adds them.
+
+## Backend
+
+- Framework: Jest + ts-jest
+- Co-locate tests: `ticket.service.test.ts` next to `ticket.service.ts`
+- Mock repositories in service tests — test business logic in isolation
+
+## Mandatory: State Machine Tests
+
+File: `backend/src/modules/ticket/services/ticket-state-machine.test.ts`
+
+Must prove:
+
+| From | To | Expected |
+|------|-----|----------|
+| OPEN | IN_PROGRESS | ✅ success |
+| IN_PROGRESS | RESOLVED | ✅ success |
+| RESOLVED | CLOSED | ✅ success |
+| OPEN | CANCELLED | ✅ success |
+| IN_PROGRESS | CANCELLED | ✅ success |
+| OPEN | RESOLVED | ❌ rejected |
+| CLOSED | OPEN | ❌ rejected |
+| Any invalid | Any | ❌ rejected with clear error |
+
+## Frontend
+
+- Jest + React Testing Library for component unit tests
+- Mock `lib/api-client` — do not hit real API in unit tests
+- Test error states and disabled buttons for invalid transitions
+
+## Conventions
+
+- `describe` blocks match module/function names
+- One assertion focus per test where practical
+- Use factories/fixtures for ticket/user test data
+- Run: `npm test` in `backend/` and `frontend/`
+
+## Coverage Targets (Core)
+
+- State machine: 100% branch coverage on transition logic
+- Services: happy path + primary error paths
+- Skip snapshot tests unless reviewing stable UI

@@ -1,0 +1,36 @@
+---
+description: Documentation standards for STS
+globs: "**/*.{md,mdc}"
+alwaysApply: false
+---
+
+# Documentation Standards
+
+## Required Documents
+
+| Document | Location |
+|----------|----------|
+| Project overview | `.cursor/context/project-overview.md` |
+| API contract | `.cursor/context/api-design.md` + Swagger |
+| Setup | `backend/README.md`, `frontend/README.md`, root `README.md` |
+| Exercise workflow | `tool-specific/cursor-workflow/` |
+| Prompt history | `templates/prompt-history.md` or committed log |
+
+## README Requirements (each package)
+
+- Purpose and scope
+- Prerequisites (Node 20+, Docker, PostgreSQL)
+- Environment variables table
+- Install and run commands
+- Test commands
+- Default seed credentials (dev only)
+
+## Writing Style
+
+- Complete sentences; explain **why** not only what
+- No placeholders: `TODO`, `TBD`, `Lorem ipsum`
+- Link related docs with relative paths
+
+## PR Documentation
+
+Use `.cursor/templates/pr-description.md` with summary, test plan, migration notes.

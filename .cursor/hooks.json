@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "node .cursor/hooks/scan-secrets.mjs"
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "node .cursor/hooks/remind-state-machine.mjs",
+        "matcher": "backend/src/modules/ticket"
+      }
+    ]
+  }
+}

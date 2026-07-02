@@ -1,0 +1,45 @@
+---
+description: Docker and GitHub Actions CI standards
+globs: "{docker-compose.yml,Dockerfile,.github/**/*}"
+alwaysApply: false
+---
+
+# Docker & CI Standards
+
+## Docker Compose (root or backend/)
+
+Services:
+
+- `postgres` — PostgreSQL 16 with named volume
+- `backend` — API container (optional for local dev)
+- `frontend` — Next.js container (optional for local dev)
+
+Dev workflow: `docker compose up -d postgres` then run BE/FE locally with hot reload.
+
+## Dockerfile Patterns
+
+- Multi-stage builds for production
+- `node:20-alpine` base
+- Non-root user in production stage
+- No `.env` files copied into image
+
+## GitHub Actions (`.github/workflows/ci.yml`)
+
+Pipeline on PR and push to `main`:
+
+1. Checkout
+2. Setup Node 20
+3. Install dependencies (`backend/`, `frontend/`)
+4. Lint (`npm run lint`)
+5. Typecheck (`npm run build` or `tsc --noEmit`)
+6. Unit tests (`npm test`)
+7. (Optional) `prisma migrate deploy` against test DB service
+
+## Secrets in CI
+
+- Use GitHub Secrets for `DATABASE_URL`, JWT secrets in CI only
+- Never log env values
+
+## Health Checks
+
+- CI should curl `/api/health` after backend starts in integration job (Stretch)

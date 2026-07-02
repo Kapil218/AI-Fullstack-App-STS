@@ -1,0 +1,80 @@
+---
+description: REST API conventions for STS backend
+globs: backend/src/**/*
+alwaysApply: false
+---
+
+# API Design Standards
+
+## Base Paths
+
+| Path | Purpose |
+|------|---------|
+| `/api/health` | Health check |
+| `/api/v1/*` | Versioned resources |
+| `/api-docs` | Swagger UI |
+
+## Response Envelope
+
+Success (via `ApiResponse`):
+
+```json
+{
+  "statusCode": 200,
+  "data": { },
+  "message": "Tickets fetched successfully",
+  "success": true
+}
+```
+
+Error (via `errorMiddleware`):
+
+```json
+{
+  "statusCode": 400,
+  "message": "Validation failed",
+  "errors": [ ],
+  "success": false
+}
+```
+
+## HTTP Status Codes
+
+Use `http-status-codes` package — never magic numbers in controllers.
+
+| Code | When |
+|------|------|
+| 200 | Successful GET, PATCH, DELETE |
+| 201 | Successful POST create |
+| 400 | Validation failure |
+| 401 | Missing/invalid auth |
+| 403 | Authenticated but forbidden role |
+| 404 | Resource not found |
+| 409 | Conflict (duplicate, invalid state transition) |
+| 429 | Rate limited |
+
+## Versioning
+
+- All routes under `backend/src/routes/v1/`.
+- Breaking changes require `/api/v2` — never break v1 silently.
+
+## Ticket Status Transitions
+
+Invalid transitions return **409 Conflict** with clear message. See `.cursor/context/ticket-state-machine.md`.
+
+## Pagination (Stretch)
+
+```json
+{
+  "data": { "tickets": [], "pagination": { "page": 1, "limit": 20, "total": 100 } }
+}
+```
+
+## Auth Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/auth/login` | Issue httpOnly cookies |
+| POST | `/api/v1/auth/logout` | Clear cookies |
+| POST | `/api/v1/auth/refresh` | Refresh access token |
+| GET | `/api/v1/auth/me` | Current user |

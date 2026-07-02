@@ -1,0 +1,63 @@
+---
+description: Prisma and PostgreSQL standards for STS
+globs: backend/prisma/**/*
+alwaysApply: false
+---
+
+# Database Standards
+
+## Stack
+
+- PostgreSQL + Prisma 7+
+- Migrations via `npm run prisma:migrate`
+- Seed via `prisma/seed.ts` (idempotent upserts)
+
+## Core Models
+
+| Model | Key Fields |
+|-------|------------|
+| User | id, name, email, passwordHash, role (ADMIN/AGENT/USER) |
+| Ticket | id, title, description, priority, status, assignedToId, createdById, timestamps |
+| Comment | id, ticketId, message, createdById, createdAt |
+
+## Naming
+
+- Models: PascalCase singular (`Ticket`, `Comment`)
+- Columns: camelCase in Prisma
+- Enums: PascalCase (`TicketStatus`, `TicketPriority`, `UserRole`)
+
+## Ticket Status Enum
+
+```
+OPEN | IN_PROGRESS | RESOLVED | CLOSED | CANCELLED
+```
+
+State transitions enforced in **service layer**, not DB triggers.
+
+## Indexes
+
+- `Ticket.status`, `Ticket.assignedToId`, `Ticket.createdById`
+- `Comment.ticketId`
+- `User.email` (unique)
+
+## Migrations
+
+1. Edit `schema.prisma`
+2. `npm run prisma:migrate -- --name descriptive_name`
+3. Review SQL in `prisma/migrations/`
+4. Update seed if needed
+5. `npm run prisma:generate`
+
+Never edit applied migration files.
+
+## Repository Rules
+
+- Paginate list queries; never unbounded `findMany`.
+- Use `contains` + `mode: 'insensitive'` for keyword search.
+- Select only needed fields for list views.
+
+## Seed Data
+
+- At least 3 users: one per role (admin, agent, user).
+- Sample tickets in varied statuses for demo and tests.
+- No real passwords — use documented dev credentials in README only.

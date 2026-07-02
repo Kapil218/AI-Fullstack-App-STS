@@ -1,0 +1,53 @@
+---
+description: JWT httpOnly cookie authentication and RBAC
+globs: "{backend/src/**/auth/**/*,frontend/src/**/auth/**/*,frontend/src/middleware.ts}"
+alwaysApply: false
+---
+
+# Authentication & Authorization
+
+## Mechanism
+
+- **JWT** with **httpOnly**, `Secure` (prod), `SameSite=Strict` cookies
+- Access token (short TTL) + refresh token (longer TTL, rotation on refresh)
+- Never expose tokens in response body or localStorage
+
+## Roles
+
+| Role | Capabilities |
+|------|--------------|
+| `ADMIN` | Full access; user management (Stretch) |
+| `AGENT` | Create/update tickets, change status, comment, assign |
+| `USER` | Create tickets, view own tickets, comment on own tickets |
+
+Encode permissions in `permission.middleware.ts` — reusable per route.
+
+## Backend
+
+- `auth.middleware.ts`: verify access token from cookie; attach `req.user`
+- `permission.middleware.ts`: check role against allowed roles array
+- Password hashing: bcrypt with cost factor ≥ 10
+- Login rate limiting on `/api/v1/auth/login`
+
+## Frontend
+
+- `middleware.ts`: redirect unauthenticated users from `(dashboard)` routes
+- Login page sets cookies via API; no token handling in JS
+- Role-based UI: conditionally render actions (e.g. status change buttons)
+
+## Error Handling
+
+- 401: redirect to login with return URL
+- 403: show "You don't have permission" — do not expose admin routes
+
+## Environment
+
+```
+JWT_ACCESS_SECRET=     # min 32 chars
+JWT_REFRESH_SECRET=    # min 32 chars
+JWT_ACCESS_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+COOKIE_DOMAIN=         # optional
+```
+
+Never commit secrets; document in `.env.example` only.
